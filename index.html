@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><link rel="manifest" href="manifest.webmanifest">
+<title>Anes Chess Academy</title>
+<style>
+:root{--bg:#0b1220;--panel:#131e30;--panel2:#1a2940;--text:#edf3fb;--muted:#9aabc2;--accent:#75c7a5;--light:#f0d9b5;--dark:#b58863}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#101b2c);color:var(--text);font:15px system-ui,sans-serif}
+header{padding:17px max(16px,calc((100vw - 1050px)/2));display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #26364d;background:#0d1726}
+.brand{font-weight:850;font-size:18px}.brand span{color:var(--accent)}.tag{font-size:11px;color:var(--muted);border:1px solid #35455d;padding:5px 8px;border-radius:20px}
+main{max-width:1050px;margin:auto;padding:20px 16px 50px}.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:18px}.tab{border:1px solid #34445b;background:#111c2c;color:var(--muted);padding:10px 14px;border-radius:10px;white-space:nowrap}.tab.active{background:#244638;border-color:#3d8767;color:#e8fff4}
+.layout{display:grid;grid-template-columns:minmax(280px,600px) minmax(250px,1fr);gap:18px;align-items:start}.card{background:var(--panel);border:1px solid #26364d;border-radius:16px;padding:16px;box-shadow:0 12px 35px #0002}
+.board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;border:4px solid #29384d;border-radius:5px;overflow:hidden;touch-action:manipulation}
+.sq{position:relative;display:grid;place-items:center;border:0;padding:0;min-width:0;cursor:pointer;font-family:"DejaVu Sans","Segoe UI Symbol",serif;font-size:clamp(25px,6.6vw,55px);line-height:1}
+.sq.light{background:var(--light)}.sq.dark{background:var(--dark)}.sq.whitepiece{color:#fffdf4;text-shadow:1px 1px 2px #222}.sq.blackpiece{color:#171717;text-shadow:0 1px 1px #fff8}
+.sq.selected:after{content:"";position:absolute;inset:0;background:#f7d94a88}.sq.last:before{content:"";position:absolute;inset:0;background:#9bd16b66}.sq.target:after{content:"";position:absolute;width:24%;height:24%;border-radius:50%;background:#214f32a8}.sq.capture:after{content:"";position:absolute;inset:4%;border:5px solid #214f3288;border-radius:50%}
+.piece{z-index:1}.coord{position:absolute;left:3px;top:2px;font:10px system-ui;color:#17202b;z-index:2;opacity:.75}
+.status{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.sub,.small{color:var(--muted);font-size:12px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.btn{background:#244638;border:1px solid #3d8767;color:#f0fff8;border-radius:9px;padding:9px 12px;font-weight:650;cursor:pointer}.btn.secondary{background:#1b2a40;border-color:#344761;color:var(--text)}.btn:disabled{opacity:.4}
+.hint{background:#1a2940;padding:12px;border-radius:10px;color:#d7e4f4;line-height:1.45}.moves{max-height:250px;overflow:auto;display:grid;grid-template-columns:42px 1fr 1fr;gap:5px}.move{padding:5px 7px;border:0;border-radius:6px;background:#1a2940;color:#dce7f4;text-align:left}.move.current{outline:1px solid var(--accent);background:#244638}.move-num{color:var(--muted);padding:5px}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:26px;padding:4px 7px;border-radius:7px;background:#27384e;color:#dce9f8;font-weight:800;font-size:12px;margin-left:6px}.good{background:#214b3c;color:#a8f0c9}.bad{background:#59312e;color:#ffb8ae}.neutral{background:#4b4229;color:#f5d98f}
+.section{display:none}.section.active{display:block}.feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.feature{background:#1a2940;border:1px solid #2c405b;border-radius:12px;padding:14px}.feature b{display:block;margin-bottom:5px}.feature p{margin:0;color:var(--muted);font-size:13px;line-height:1.4}
+.review-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #2b3a50}.footer{margin-top:18px;color:var(--muted);font-size:12px;line-height:1.5}.warning{color:#f0cf86}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.card{padding:13px}main{padding:14px 10px 35px}.feature-grid{grid-template-columns:1fr 1fr}}
+</style></head>
+<body>
+<header><div class="brand">♟ <span>Anes</span> Chess Academy</div><div class="tag">EARLY ACCESS · v0.3</div></header>
+<main>
+<nav class="tabs"><button class="tab active" data-tab="play">Play</button><button class="tab" data-tab="learn">Learn</button><button class="tab" data-tab="review">Game Review</button><button class="tab" data-tab="progress">Progress</button></nav>
+<section id="play" class="section active"><div class="layout">
+<div class="card"><div class="status"><div><strong id="turn">White to move</strong><div class="sub" id="gameState">New game · White at bottom</div></div><div class="tag" id="modeTag">LOCAL GAME</div></div>
+<div id="board" class="board" aria-label="Chessboard"></div>
+<div class="controls"><button class="btn" id="newGame">New game</button><button class="btn secondary" id="undo">Undo</button><button class="btn secondary" id="flip">Flip board</button><button class="btn secondary" id="computerBtn">Play vs computer</button><button class="btn secondary" id="reviewBtn">Review game</button></div>
+<div class="footer">Tap a piece, then a highlighted square. Legal moves, castling, en passant, promotion, checkmate and stalemate are supported.</div></div>
+<div class="card"><h3>Move feedback <span id="lastBadge" class="badge">—</span></h3><div class="hint" id="feedback">Choose Play vs computer to start a game against Stockfish, or play both sides locally.</div>
+<div class="controls"><button class="btn" id="engineBtn">Connect chess engine</button><span id="engineStatus" class="small">Engine not loaded</span></div>
+<h3 style="margin-top:18px">Moves</h3><div id="moves" class="moves"><span class="small">No moves yet.</span></div>
+<div class="footer">Move labels: best, excellent, good, inaccuracy, mistake and blunder. Brilliant-move detection is not included yet.</div></div>
+</div></section>
+<section id="learn" class="section"><div class="card"><h2>Learn chess, one idea at a time</h2><p class="small">Your learning path starts with the fundamentals.</p><div class="feature-grid">
+<div class="feature"><b>01 · The pieces</b><p>Learn how the king, queen, rook, bishop, knight and pawn move.</p></div><div class="feature"><b>02 · Check & checkmate</b><p>Understand check, legal escapes, checkmate and stalemate.</p></div><div class="feature"><b>03 · Opening principles</b><p>Control the centre, develop pieces and protect your king.</p></div><div class="feature"><b>04 · Italian Game</b><p>Start with 1.e4 e5 2.Nf3 Nc6 3.Bc4 and learn the ideas behind the moves.</p></div><div class="feature"><b>05 · Tactical patterns</b><p>Forks, pins, skewers, discovered attacks and double attacks.</p></div><div class="feature"><b>06 · Endgames</b><p>King activity, pawn promotion and basic checkmates.</p></div>
+</div></div></section>
+<section id="review" class="section"><div class="card"><h2>Game Review</h2><p class="small">Analyse your moves with Stockfish and review the suggested best move.</p><div id="reviewSummary" class="hint">Play a game, then press Analyse game.</div><div class="controls"><button class="btn" id="analyseBtn">Analyse game</button></div><div id="analysisProgress" class="small" style="margin-top:10px"></div><div id="reviewMoves" style="margin-top:12px"></div><div class="footer warning">Accuracy is an estimate from engine evaluations, not the official Chess.com formula. Brilliant moves are not automatically awarded.</div></div></section>
+<section id="progress" class="section"><div class="card"><h2>Your progress</h2><div class="feature-grid"><div class="feature"><b id="gamesCount">0</b><p>Games started on this device</p></div><div class="feature"><b id="movesCount">0</b><p>Moves in current game</p></div></div><p class="footer">Your current game is saved in this browser. Online accounts and cross-device sync are not included.</p></div></section>
+</main>
+<script type="module">
+import { Chess } from 'https://esm.sh/chess.js@1.4.0';
+const $=id=>document.getElementById(id),FILES='abcdefgh';
+const GLYPH={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
+let game=new Chess(),selected=null,flipped=false,lastMove=null,vsComputer=false,engine=null,engineReady=false,engineStarting=null,searching=false,reviewResults=[];
+let gamesStarted=Number(localStorage.getItem('aca_games')||0);
+function squareName(row,col){return FILES[col]+(8-row)}
+function render(){
+ const board=$('board');board.innerHTML='';
+ let rows=[0,1,2,3,4,5,6,7],cols=[0,1,2,3,4,5,6,7];if(flipped){rows.reverse();cols.reverse()}
+ const legal=selected?game.moves({square:selected,verbose:true}):[],targets=new Set(legal.map(m=>m.to));
+ for(const r of rows)for(const c of cols){
+  const name=squareName(r,c),piece=game.get(name),el=document.createElement('button');
+  el.className='sq '+((FILES.indexOf(name[0])+Number(name[1]))%2===0?'light':'dark');
+  if(piece)el.classList.add(piece.color==='w'?'whitepiece':'blackpiece');
+  if(name===selected)el.classList.add('selected');if(lastMove&&(name===lastMove.from||name===lastMove.to))el.classList.add('last');
+  if(targets.has(name))el.classList.add(piece?'capture':'target');
+  el.setAttribute('aria-label',name+(piece?' '+piece.type:''));
+  if(c===0)el.innerHTML='<span class="coord">'+name[1]+'</span>';
+  el.innerHTML+='<span class="piece">'+(piece?GLYPH[piece.color+piece.type]:'')+'</span>';
+  el.onclick=()=>tap(name);board.append(el);
+ }
+ $('turn').textContent=game.isGameOver()?(game.isCheckmate()?'Checkmate':game.isDraw()?'Draw':'Game over'):(game.turn()==='w'?'White':'Black')+' to move';
+ $('gameState').textContent=game.isCheck()?'King is in check':game.isGameOver()?'Game finished':vsComputer?'You are White · Stockfish is Black':'Select a piece to see legal moves';
+ $('modeTag').textContent=vsComputer?'VS STOCKFISH':'LOCAL GAME';
+ const hist=game.history({verbose:true});$('moves').innerHTML='';
+ if(!hist.length)$('moves').innerHTML='<span class="small">No moves yet.</span>';
+ for(let i=0;i<hist.length;i+=2){
+  const n=document.createElement('span');n.className='move-num';n.textContent=(i/2+1)+'.';$('moves').append(n);
+  for(let j=i;j<Math.min(i+2,hist.length);j++){
+   const m=hist[j],b=document.createElement('button');b.className='move';b.textContent=m.san;b.onclick=()=>showMove(j);$('moves').append(b);
+   const res=reviewResults[j];if(res){const badge=document.createElement('span');badge.className='badge '+res.kind;badge.textContent=res.label;b.append(badge)}
+  }
+ }
+ $('undo').disabled=!hist.length;$('movesCount').textContent=hist.length;$('gamesCount').textContent=gamesStarted;
+}
+function tap(square){
+ if(game.isGameOver()||(vsComputer&&game.turn()==='b'))return;
+ const piece=game.get(square);
+ if(selected){
+  const candidate=game.moves({square:selected,verbose:true}).find(m=>m.to===square);
+  if(candidate){
+   let promotion='q';if(candidate.flags.includes('p')){const choice=prompt('Promote to: q (queen), r (rook), b (bishop), n (knight)','q');promotion=['q','r','b','n'].includes((choice||'q').toLowerCase())?(choice||'q').toLowerCase():'q'}
+   const move=game.move({from:selected,to:square,promotion});
+   if(move){lastMove={from:move.from,to:move.to};selected=null;reviewResults=[];$('lastBadge').textContent='—';$('lastBadge').className='badge';$('feedback').textContent='You played '+move.san+'.';save();render();if(vsComputer&&game.turn()==='b'&&!game.isGameOver())computerMove();return}
+  }
+ }
+ selected=piece&&piece.color===game.turn()?square:null;render();
+}
+function save(){localStorage.setItem('aca_history',JSON.stringify(game.history()));localStorage.setItem('aca_games',String(gamesStarted))}
+function resetGame(computer=false){game=new Chess();selected=null;lastMove=null;reviewResults=[];vsComputer=computer;gamesStarted++;save();$('lastBadge').textContent='—';$('lastBadge').className='badge';$('feedback').textContent=computer?'New game. You are White; Stockfish is Black.':'New local game.';render();showReviewSummary()}
+function connectEngine(){
+ if(engineReady)return Promise.resolve(true);if(engineStarting)return engineStarting;
+ $('engineStatus').textContent='Loading Stockfish…';
+ engineStarting=new Promise(resolve=>{
+  let settled=false;const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);engineReady=ok;engineStarting=null;$('engineStatus').textContent=ok?'Stockfish ready':'Engine failed to load — check connection';resolve(ok)};
+  try{
+   const base='https://cdn.jsdelivr.net/npm/stockfish@19.0.2/bin/';
+   const workerCode=`self.Module={locateFile:(p)=>'${base}'+p};importScripts('${base}stockfish-19-lite-single.js');`;
+   const blob=new Blob([workerCode],{type:'text/javascript'});engine=new Worker(URL.createObjectURL(blob));
+   const timer=setTimeout(()=>{try{engine.terminate()}catch{};engine=null;finish(false)},30000);
+   engine.onerror=()=>finish(false);
+   engine.onmessage=e=>{const line=String(e.data).trim();if(line==='uciok')engine.postMessage('isready');if(line==='readyok')finish(true)};
+   engine.postMessage('uci');
+  }catch(e){finish(false)}
+ });return engineStarting;
+}
+function search(fen,depth=9){
+ return new Promise(async resolve=>{
+  if(searching){resolve(null);return}
+  if(!await connectEngine()){resolve(null);return}
+  searching=true;let score=null,done=false;
+  const finish=best=>{if(done)return;done=true;searching=false;engine.onmessage=handleReady;resolve({best,score})};
+  const handleReady=e=>{const line=String(e.data).trim();if(line.startsWith('info ')){const d=line.match(/\bdepth (\d+)/),sc=line.match(/\bscore (cp|mate) (-?\d+)/);if(sc)score={type:sc[1],value:Number(sc[2]),depth:d?Number(d[1]):0}}else if(line.startsWith('bestmove '))finish(line.split(/\s+/)[1])};
+  engine.onmessage=handleReady;engine.postMessage('position fen '+fen);engine.postMessage('go depth '+depth);
+ });
+}
+async function computerMove(){
+ $('feedback').textContent='Stockfish is thinking…';const result=await search(game.fen(),9);
+ if(!result||!result.best||result.best==='(none)'){if(!game.isGameOver())$('feedback').textContent='The engine did not return a move. Try reconnecting.';return}
+ const u=result.best,move=game.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});
+ if(move){lastMove={from:move.from,to:move.to};$('feedback').textContent='Stockfish played '+move.san+'. Your turn.';save();render()}
+}
+function scoreCp(s){if(!s)return null;return s.type==='mate'?(s.value>0?100000-Math.abs(s.value)*100:-100000+Math.abs(s.value)*100):s.value}
+function classify(loss,best){if(best)return['Best','good'];if(loss<=15)return['Excellent','good'];if(loss<=40)return['Good','good'];if(loss<=90)return['Inaccuracy','neutral'];if(loss<=200)return['Mistake','bad'];return['Blunder','bad']}
+async function analyseGame(){
+ const hist=game.history({verbose:true});if(!hist.length){$('analysisProgress').textContent='Play some moves first.';return}
+ $('analyseBtn').disabled=true;reviewResults=[];$('reviewMoves').innerHTML='';
+ if(!await connectEngine()){$('analysisProgress').textContent='Stockfish could not load. Check your internet connection and retry.';$('analyseBtn').disabled=false;return}
+ const replay=new Chess();let totalLoss=0,counts={Best:0,Excellent:0,Good:0,Inaccuracy:0,Mistake:0,Blunder:0};
+ for(let i=0;i<hist.length;i++){
+  $('analysisProgress').textContent=`Analysing move ${i+1} of ${hist.length}…`;
+  const beforeFen=replay.fen(),m=hist[i],before=await search(beforeFen,10);replay.move(m);const after=await search(replay.fen(),10);
+  const best=before?.best===m.from+m.to+(m.promotion||'');let loss=0,a=scoreCp(before?.score),b=scoreCp(after?.score);
+  if(a!==null&&b!==null)loss=Math.max(0,a+b);else if(!best)loss=100;
+  const [label,kind]=classify(loss,best);counts[label]++;totalLoss+=loss;
+  const item={move:m,label,kind,loss,bestMove:before?.best||'—'};reviewResults.push(item);
+  const row=document.createElement('div');row.className='review-row';const left=document.createElement('span');left.textContent=`${Math.floor(i/2)+1}${i%2?'...':'.'} ${m.san} · best: ${item.bestMove}`;const right=document.createElement('span');right.className='badge '+kind;right.textContent=label;row.append(left,right);$('reviewMoves').append(row);
+ }
+ const accuracy=Math.max(0,Math.min(100,Math.round(100-(totalLoss/hist.length)*.45)));
+ $('reviewSummary').textContent=`Estimated accuracy: ${accuracy}% · Best ${counts.Best}, Excellent ${counts.Excellent}, Good ${counts.Good}, Inaccuracies ${counts.Inaccuracy}, Mistakes ${counts.Mistake}, Blunders ${counts.Blunder}.`;
+ $('analysisProgress').textContent='Analysis complete.';$('analyseBtn').disabled=false;render();
+}
+function showMove(i){const m=game.history({verbose:true})[i],r=reviewResults[i];$('feedback').textContent=r?`${m.san}: ${r.label}. Suggested move: ${r.bestMove}. Estimated centipawn loss: ${Math.round(r.loss)}.`:`${m.san}. Run Game Review for an engine evaluation.`;$('lastBadge').textContent=r?r.label:'—';$('lastBadge').className='badge '+(r?.kind||'')}
+function showReviewSummary(){const n=game.history().length;$('reviewSummary').textContent=n?`${n} half-moves · ${game.isGameOver()?'Game finished':'Game in progress'}. Press Analyse game for engine review.`:'Play a game, then press Analyse game.'}
+function openReview(){document.querySelector('[data-tab="review"]').click()}
+$('newGame').onclick=()=>resetGame(false);$('undo').onclick=()=>{if(!game.history().length)return;game.undo();if(vsComputer&&game.turn()==='b')game.undo();selected=null;lastMove=null;reviewResults=[];save();render();showReviewSummary()};
+$('flip').onclick=()=>{flipped=!flipped;render()};$('reviewBtn').onclick=openReview;$('analyseBtn').onclick=analyseGame;
+$('engineBtn').onclick=()=>connectEngine();
+$('computerBtn').onclick=async()=>{const ok=await connectEngine();if(ok)resetGame(true);else $('feedback').textContent='Stockfish did not load. Check your connection and try again.'};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));if(b.dataset.tab==='review')showReviewSummary()});
+try{const saved=JSON.parse(localStorage.getItem('aca_history')||'[]');for(const m of saved)game.move(m)}catch{game=new Chess()}
+render();showReviewSummary();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
